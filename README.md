@@ -117,3 +117,51 @@ As evidências visuais da execução e dos resultados serão organizadas na past
 Este é um projeto de estudo e desenvolvimento de portfólio, construído a partir de um cenário relacionado à classificação e ao controle operacional de algodão.
 
 A Inteligência Artificial generativa foi utilizada como ferramenta de apoio durante o aprendizado, desenvolvimento, revisão e resolução de problemas. O objetivo é continuar aprofundando o entendimento das ferramentas, do código e das decisões técnicas envolvidas no projeto.
+
+## Evidências do projeto
+
+Capturas de tela da arquitetura, execução do pipeline e resultados das camadas Bronze, Silver e Gold.
+
+### Job configurado no Databricks
+
+![Job Databricks](docs/evidencias/01_databricks_job.png)
+
+### Execução do pipeline no Databricks
+
+![Execução Databricks](docs/evidencias/02_databricks_execucao.png)
+
+### Notebooks do projeto
+
+![Notebooks Databricks](docs/evidencias/03_databricks_notebooks.png)
+
+### Camada Bronze
+
+![Camada Bronze](docs/evidencias/04_databricks_bronze.png)
+
+### Camada Silver
+
+![Camada Silver](docs/evidencias/05_databricks_silver.png)
+
+### Camada Gold
+
+![Camada Gold](docs/evidencias/06_databricks_gold.png)
+
+### Camada Gold — Qualidade HVI
+
+![Qualidade HVI](docs/evidencias/07_resultados_gold_qualidade_hvi.png)
+
+### Camada Gold — Distribuição CG
+
+![Distribuição CG](docs/evidencias/07_gold_distribuicao_cg.png)
+
+### Camada Gold — Resumo dos Romaneios
+
+![Resumo dos Romaneios](docs/evidencias/07_resultados_gold_resumo_romaneios.png)
+
+### Orquestração com Apache Airflow
+
+![DAGs Airflow](docs/evidencias/08_airflow_dags.png)
+
+### DAGs do Airflow
+
+![Lista de DAGs do Airflow](docs/evidencias/09_airflow_dag_lista.png)
