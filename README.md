@@ -1,169 +1,176 @@
 # Cotton HVI Lakehouse
 
-Projeto de estudo de Engenharia de Dados com foco no processamento e na organização de dados de classificação de algodão, utilizando informações extraídas de laudos HVI em PDF.
+Projeto de portfólio de Engenharia de Dados desenvolvido a partir de um cenário real de classificação e controle de qualidade do algodão, utilizando dados de romaneios e resultados de análises HVI.
 
-O objetivo é transformar dados inicialmente disponibilizados em arquivos PDF em tabelas estruturadas, organizadas em uma arquitetura de dados baseada no conceito **Medallion Architecture (Bronze, Silver e Gold)**.
-
-O projeto também utiliza o Apache Airflow para orquestrar a execução de um Job no Databricks.
+O objetivo é demonstrar a construção de um pipeline de dados com arquitetura Medallion, processamento com Databricks e PySpark e orquestração com Apache Airflow.
 
 ## Objetivo do projeto
 
-Simular um fluxo de Engenharia de Dados aplicado ao contexto operacional do algodão, desde a leitura dos laudos até a geração de tabelas analíticas que permitam acompanhar características físicas e comerciais dos lotes.
+Organizar e transformar dados relacionados à classificação de algodão, permitindo consolidar informações de romaneios, fardos e indicadores de qualidade HVI.
 
-O projeto utiliza conhecimentos do domínio de classificação de algodão e indicadores HVI, combinados com ferramentas de processamento e organização de dados.
+O projeto utiliza conhecimentos do processo operacional de classificação e controle de algodão para estruturar uma solução analítica de dados.
 
 ## Arquitetura
 
-O pipeline está organizado em três camadas:
+Foi utilizada a arquitetura Medallion, dividida nas seguintes camadas:
 
-### Bronze
-- Leitura e extração de informações dos laudos HVI em PDF.
-- Organização dos registros extraídos em uma tabela estruturada.
-- Preservação dos dados de origem para rastreabilidade.
-
-### Silver
-- Tipagem e padronização dos campos.
-- Preparação dos dados para análises posteriores.
-- Organização dos registros para consumo pela camada Gold.
-
-### Gold
-Geração de tabelas analíticas com indicadores de interesse operacional e comercial:
-
-- `gold_resumo_romaneios`: resumo dos romaneios, quantidade de fardos e informações de peso.
-- `gold_qualidade_hvi`: indicadores estatísticos de qualidade HVI.
-- `gold_distribuicao_cg`: distribuição dos fardos por classificação CG.
-- `gold_dispersao_hvi`: informações para análise da dispersão dos indicadores HVI.
-
-## Orquestração
-
-A execução das etapas é organizada por um Job no Databricks, chamado `job_algodao_pipeline_v2`.
-
-O Job possui três tarefas encadeadas:
-
-1. `bronze_leitura_pdfs`
-2. `silver_tipagem`
-3. `gold_agregacoes`
-
-O Apache Airflow é utilizado para iniciar o Job por meio da API REST do Databricks e acompanhar sua execução até a conclusão.
-
-A DAG utilizada é:
-
-`cotton_hvi_pipeline`
-
-A integração utiliza uma conexão do Airflow para armazenar as credenciais de acesso, evitando deixar o token diretamente no código-fonte.
+- **Raw:** armazenamento dos arquivos de origem.
+- **Bronze:** leitura e ingestão dos dados.
+- **Silver:** tratamento, tipagem e organização dos dados.
+- **Gold:** criação de tabelas analíticas para consulta e análise.
 
 ## Tecnologias utilizadas
 
-- Python
-- PySpark
-- Apache Spark
 - Databricks
-- Apache Airflow 2.8.1
-- Docker Compose
-- API REST do Databricks
+- Apache Spark
+- PySpark
+- Python
+- Apache Airflow
+- Docker
+- PostgreSQL
 - Git e GitHub
 
-## Estrutura do projeto
+## Estrutura do pipeline
+
+### Bronze
+
+Leitura dos arquivos de origem e ingestão dos dados para a camada Bronze.
+
+### Silver
+
+Tratamento dos dados, padronização de tipos e preparação das informações para análise.
+
+### Gold
+
+Criação de tabelas analíticas:
+
+- `gold_resumo_romaneios`: resumo dos romaneios e informações de peso e quantidade de fardos.
+- `gold_qualidade_hvi`: consolidação dos indicadores de qualidade HVI.
+- `gold_distribuicao_cg`: distribuição dos dados por classificação CG.
+- `gold_dispersao_hvi`: consolidação de medidas estatísticas para análise da dispersão dos indicadores HVI.
+
+## Orquestração com Apache Airflow
+
+O projeto utiliza Apache Airflow para orquestrar a execução do Job no Databricks.
+
+A DAG `cotton_hvi_pipeline` realiza a chamada à API do Databricks, acompanha a execução e verifica o resultado do processamento.
+
+O ambiente local foi estruturado com Docker Compose, utilizando:
+
+- Airflow 2.8.1
+- PostgreSQL 15
+- Webserver
+- Scheduler
+- LocalExecutor
+
+A comunicação com o Databricks utiliza uma conexão configurada no Airflow, identificada como `databricks_default`.
+
+As credenciais e chaves de segurança são mantidas em variáveis de ambiente no arquivo `.env`, que não deve ser versionado no GitHub. O arquivo `.env.example` apresenta um modelo de configuração sem credenciais reais.
+
+## Evidências do projeto
+
+### Databricks — execução e notebooks
+
+![Job Databricks](docs/evidencias/01_databricks_job_tasks.png)
+
+![Execução Databricks](docs/evidencias/02_databricks_execucao_sucesso.png)
+
+![Lista de notebooks Databricks](docs/evidencias/03_databricks_notebook_lista.jpeg)
+
+### Camadas do pipeline
+
+![Camada Bronze](docs/evidencias/04_databricks_bronze.png)
+
+![Camada Silver](docs/evidencias/05_databricks_silver.png)
+
+![Camada Gold](docs/evidencias/06_databricks_gold.png)
+
+### Resultados analíticos
+
+![Distribuição CG](docs/evidencias/07_resultados_gold_distribuicao_cg.png)
+
+![Qualidade HVI](docs/evidencias/07_resultados_gold_qualidade_hvi.png)
+
+![Resumo dos romaneios](docs/evidencias/07_resultados_gold_resumo_romaneios.png)
+
+### Airflow — orquestração
+
+![Execução Airflow](docs/evidencias/08_airflow_execucao_success.png)
+
+![DAGs Airflow](docs/evidencias/09_airflow_dag_lista.png)
+
+## Estrutura do repositório
 
 ```text
 cotton-hvi-lakehouse/
 │
+├── README.md
+│
+├── notebooks/
+│   ├── 01_bronze.py
+│   ├── 02_silver.py
+│   └── 03_gold.py
+│
 ├── airflow/
 │   ├── dags/
 │   │   └── dag_cotton_hvi_pipeline.py
-│   ├── docker-compose.yaml
-│   ├── logs/
-│   └── plugins/
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── .gitignore
 │
-├── notebooks/
-│   ├── 01_bronze_leitura_pdfs_EXPLORATORIO
-│   ├── 02_silver_tipagem
-│   └── 03_gold_agregacoes
-│
-├── docs/
-│   └── evidencias/
-│
-├── README.md
-└── .gitignore
+└── docs/
+    └── evidencias/
+        ├── 01_databricks_job_tasks.png
+        ├── 02_databricks_execucao_sucesso.png
+        ├── 03_databricks_notebook_lista.jpeg
+        ├── 04_databricks_bronze.png
+        ├── 05_databricks_silver.png
+        ├── 06_databricks_gold.png
+        ├── 07_resultados_gold_distribuicao_cg.png
+        ├── 07_resultados_gold_qualidade_hvi.png
+        ├── 07_resultados_gold_resumo_romaneios.png
+        ├── 08_airflow_execucao_success.png
+        └── 09_airflow_dag_lista.png
 ```
 
-## Resultados
+## Como executar o ambiente local
 
-O pipeline foi executado com as três etapas organizadas no Databricks Job e acionadas por meio de uma DAG do Airflow.
+1. Instalar Docker Desktop.
+2. Criar o arquivo `.env` com as variáveis necessárias, seguindo o modelo `.env.example`.
+3. Configurar as credenciais e chaves de segurança.
+4. Acessar a pasta `airflow`.
+5. Executar:
 
-Na amostra processada, foram organizados dados de 8 romaneios, totalizando 1.120 registros de fardos.
+```bash
+docker compose up -d
+```
 
-As tabelas Gold permitem consultar informações resumidas por romaneio, indicadores de qualidade HVI, distribuição CG e dispersão dos indicadores.
+6. Acessar o Airflow pelo endereço:
 
-## Evidências do projeto
+```text
+http://localhost:8086
+```
 
-As evidências visuais da execução e dos resultados serão organizadas na pasta `docs/evidencias/`.
+7. Configurar a conexão `databricks_default` com o endereço do Workspace e o token de acesso.
+8. Disponibilizar a DAG no diretório `airflow/dags`.
 
-- Configuração do Job no Databricks.
-- Execução das tarefas Bronze, Silver e Gold.
-- Estrutura e execução da DAG no Airflow.
-- Resultados das tabelas analíticas da camada Gold.
+A execução do pipeline depende de um Job previamente configurado no Databricks e da conexão válida com o Workspace.
 
-## Próximas melhorias
+## Aprendizados
 
-- Implementar testes automatizados de qualidade dos dados.
-- Documentar melhor os indicadores HVI e a classificação CG.
-- Desenvolver um dashboard para visualização dos resultados.
-- Melhorar o tratamento de falhas e o monitoramento da orquestração.
-- Ampliar a quantidade de dados processados.
+Durante o desenvolvimento foram trabalhados conceitos de:
 
-## Observação
+- Arquitetura Medallion.
+- Ingestão e transformação de dados.
+- Processamento distribuído com PySpark.
+- Organização de dados para análises.
+- Criação de tabelas analíticas.
+- Orquestração de pipelines com Apache Airflow.
+- Integração entre serviços utilizando Docker.
+- Versionamento e documentação com Git e GitHub.
 
-Este é um projeto de estudo e desenvolvimento de portfólio, construído a partir de um cenário relacionado à classificação e ao controle operacional de algodão.
+## Sobre o projeto
 
-A Inteligência Artificial generativa foi utilizada como ferramenta de apoio durante o aprendizado, desenvolvimento, revisão e resolução de problemas. O objetivo é continuar aprofundando o entendimento das ferramentas, do código e das decisões técnicas envolvidas no projeto.
+Este é um projeto de portfólio desenvolvido com finalidade educacional e prática, utilizando um cenário de negócio relacionado à classificação e qualidade do algodão.
 
-
-## Evidências do projeto
-
-Capturas de tela da arquitetura, execução do pipeline e resultados das camadas Bronze, Silver e Gold.
-
-### Job configurado no Databricks
-
-![Job Databricks](docs/evidencias/01_databricks_job_tasks.png)
-
-### Execução do pipeline no Databricks
-
-![Execução Databricks](docs/evidencias/02_databricks_execucao_sucesso.png)
-
-### Notebooks do projeto
-
-![Notebooks Databricks](docs/evidencias/03_databricks_notebook_lista.png)
-
-### Camada Bronze
-
-![Camada Bronze](docs/evidencias/04_databricks_bronze.png)
-
-### Camada Silver
-
-![Camada Silver](docs/evidencias/05_databricks_silver.png)
-
-### Camada Gold
-
-![Camada Gold](docs/evidencias/06_databricks_gold.png)
-
-### Camada Gold — Distribuição CG
-
-![Distribuição CG](docs/evidencias/07_resultados_gold_distribuicao_cg.png)
-
-### Camada Gold — Qualidade HVI
-
-![Qualidade HVI](docs/evidencias/07_resultados_gold_qualidade_hvi.png)
-
-### Camada Gold — Resumo dos Romaneios
-
-![Resumo dos Romaneios](docs/evidencias/07_resultados_gold_resumo_romaneios.png)
-
-### Execução do Airflow
-
-![Execução Airflow](docs/evidencias/08_airflow_execucao_success.png)
-
-### DAGs do Airflow
-
-![Lista de DAGs do Airflow](docs/evidencias/09_airflow_dag_lista.png)
-
+O desenvolvimento contou com apoio de ferramentas de inteligência artificial como suporte ao aprendizado, à implementação e à documentação. O objetivo é aprofundar progressivamente o entendimento técnico das ferramentas e das decisões utilizadas no pipeline.
