@@ -47,7 +47,21 @@ Criação de tabelas analíticas:
 - `gold_resumo_romaneios`: resumo dos romaneios e informações de peso e quantidade de fardos.
 - `gold_qualidade_hvi`: consolidação dos indicadores de qualidade HVI.
 - `gold_distribuicao_cg`: distribuição dos dados por classificação CG.
-- `gold_dispersao_hvi`: consolidação de medidas estatísticas para análise da dispersão dos indicadores HVI.
+- `gold_dispersao_hvi`: cálculo do desvio padrão dos indicadores HVI por romaneio.
+
+## Análise de negócio com as tabelas Gold
+
+As tabelas da camada Gold foram desenvolvidas para transformar os dados tratados em informações úteis para análise e acompanhamento da qualidade do algodão.
+
+**Exemplo de pergunta de negócio:**
+
+Como os indicadores de qualidade HVI variam entre os romaneios analisados?
+
+A tabela `gold_dispersao_hvi` permite observar o desvio padrão dos indicadores de qualidade por romaneio, ajudando a identificar diferenças na variabilidade dos resultados entre os grupos analisados.
+
+A tabela `gold_resumo_romaneios` complementa essa análise com informações de quantidade de fardos e peso por romaneio.
+
+Dessa forma, o projeto demonstra como dados operacionais podem ser transformados em informações estruturadas para apoiar análises do negócio.
 
 ## Orquestração com Apache Airflow
 
@@ -93,6 +107,12 @@ As credenciais e chaves de segurança são mantidas em variáveis de ambiente no
 
 ![Resumo dos romaneios](docs/evidencias/07_resultados_gold_resumo_romaneios.png)
 
+![Dispersão HVI - Resultado](docs/evidencias/07_resultados_gold_dispersao1.jpeg)
+
+### Implementação da análise de dispersão
+
+![Dispersão HVI - Código PySpark](docs/evidencias/07_resultados_gold_dispersao2.jpeg)
+
 ### Airflow — orquestração
 
 ![Execução Airflow](docs/evidencias/08_airflow_execucao_success.png)
@@ -129,15 +149,17 @@ cotton-hvi-lakehouse/
         ├── 07_resultados_gold_distribuicao_cg.png
         ├── 07_resultados_gold_qualidade_hvi.png
         ├── 07_resultados_gold_resumo_romaneios.png
+        ├── 07_resultados_gold_dispersao1.jpeg
+        ├── 07_resultados_gold_dispersao2.jpeg
         ├── 08_airflow_execucao_success.png
         └── 09_airflow_dag_lista.png
 ```
 
 ## Como executar o ambiente local
 
-1. Instalar Docker Desktop.
-2. Criar o arquivo `.env` com as variáveis necessárias, seguindo o modelo `.env.example`.
-3. Configurar as credenciais e chaves de segurança.
+1. Instalar o Docker Desktop.
+2. Criar o arquivo `.env` na pasta `airflow`, utilizando o `.env.example` como modelo.
+3. Preencher as variáveis necessárias com as credenciais e chaves de acesso, sem publicar esses dados no GitHub.
 4. Acessar a pasta `airflow`.
 5. Executar:
 
@@ -154,7 +176,7 @@ http://localhost:8086
 7. Configurar a conexão `databricks_default` com o endereço do Workspace e o token de acesso.
 8. Disponibilizar a DAG no diretório `airflow/dags`.
 
-A execução do pipeline depende de um Job previamente configurado no Databricks e da conexão válida com o Workspace.
+A execução do pipeline depende de um Job previamente configurado no Databricks e de uma conexão válida com o Workspace.
 
 ## Aprendizados
 
